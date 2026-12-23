@@ -108,6 +108,8 @@ CourseCompiler 的采集插件是独立安装的本机程序。开发者可以�
 
 请求 `params`：`source_path,source_sha256,allowed_media_hosts,output_path`；不接受软件路径、任意命令、TLS 绕过开关或回调 URL。必须重新验证源摘要和精确已确认域名集合，源已改变或域名不一致即失败。输出只能写入新的 `output_path`；不得覆盖原件或已有文件。
 
+智云插件的 v1 identity 和 inspection 在 capabilities 中增加可选标记 `progress_bytes`。仅支持该扩展的宿主在 v1 convert 请求参数中传 `"progress_bytes": true`，才会收到额外的 downloading 阶段帧，包含整数 `completed_bytes` 和整数或 null 的 `total_bytes`。省略或传 false 时只发原有阶段。v2 的六项能力和 collect 参数保持不变，不能传此标记。浏览器导出缺少媒体地址时，错误码为 `COLLECTOR_NO_MEDIA`。
+
 可选阶段帧：`{"type":"progress","stage":"preparing"}`。阶段只允许 `preparing,downloading,packaging,publishing`。没有可靠总量时不声称百分比。下载只访问确认范围，不能用重定向扩展授权；实现者负责正常 HTTPS 证书校验等网络边界。
 
 成功终态：`{"type":"result","output_path":"/absolute/new-standard.zip"}`，随后以退出码 0 结束。必须先完整关闭并原子发布标准包，再发送成功帧。包遵循 [本地资产规范](STANDARD_PACKAGE.md)，只含已落地资源，不含原始私有包、URL、Cookie、程序和采集配置。桌面还会运行完整 `local_inspect`，协议成功不等于导入成功。

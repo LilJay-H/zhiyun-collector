@@ -14,7 +14,15 @@ _ERROR_MESSAGE = "采集未完成；现有文件未修改，请检查登录状�
 
 
 def _emit_json(payload: dict) -> None:
-    print(json.dumps(payload, ensure_ascii=False))
+    """Print one JSON line; fall back to ASCII escapes on a narrow console code page.
+
+    On Chinese Windows a piped stdout is usually GBK, which cannot encode every
+    title or path. The ASCII form is the same JSON value, so callers still parse it.
+    """
+    try:
+        print(json.dumps(payload, ensure_ascii=False))
+    except UnicodeEncodeError:
+        print(json.dumps(payload))
 
 
 def _emit_error(code: str) -> int:
@@ -179,7 +187,7 @@ def main(argv=None):
                 result = {"output_path": str(output)}
         except (CollectorError, OSError, ValueError):
             parser.exit(1, "Operation failed; existing files unchanged. Check input and output paths.\n")
-        print(json.dumps(result, ensure_ascii=False))
+        _emit_json(result)
         return 0
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser-export", required=True)
@@ -191,7 +199,7 @@ def main(argv=None):
         result = convert(args.browser_export, args.output, allowed_media_host=args.allowed_media_host)
     except (CollectorError, OSError, ValueError):
         parser.exit(1, "Collection failed; input unchanged. Check export, access and media host.\n")
-    print(json.dumps(result, ensure_ascii=False))
+    _emit_json(result)
     return 0
 
 
